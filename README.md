@@ -1,4 +1,5 @@
 # ResolveAI — Grievance & SLA Orchestration Platform
+<img width="1921" height="927" alt="Screenshot 2026-07-20 232138" src="https://github.com/user-attachments/assets/fc1f6c31-9c2b-4909-8c82-15e8d4682f45" />
 
 ResolveAI is a production-grade, next-generation Online Complaint Management System. Built using **Spring Boot**, **Spring Data JPA**, and an embedded **H2 Database**, the application incorporates a simulated **Multi-Agent AI Triage Engine** that automatically categorizes tickets, scores user sentiment, performs threat audits, and forecasts SLA resolution timelines.
 
