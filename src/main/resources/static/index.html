@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResolveAI — Grievance & SLA Orchestration Platform</title>
+    <!-- Google Fonts Inter & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121e;
+            --bg-glass: rgba(18, 18, 30, 0.7);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-secondary: #a855f7; /* Purple */
+            --accent-glow: rgba(99, 102, 241, 0.15);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --critical: #ec4899;
+            --font-display: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-glass: rgba(255, 255, 255, 0.8);
+            --border-glass: rgba(0, 0, 0, 0.06);
+            --accent-primary: #4f46e5;
+            --accent-secondary: #8b5cf6;
+            --accent-glow: rgba(79, 70, 229, 0.08);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --critical: #db2777;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: var(--transition);
+        }
+
+        /* Glassmorphism scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-glass);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* Dynamic Grid Layout */
+        .app-container {
+            display: grid;
+            grid-template-rows: 70px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Navbar Header */
+        header {
+            background: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-family: var(--font-display);
+            color: white;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, var(--text-main), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 8px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            border: 1px solid var(--border-glass);
+        }
+
+        .theme-toggle:hover {
+            background: var(--border-glass);
+            transform: scale(1.05);
+        }
+
+        .user-badge {
+            background: var(--border-glass);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-badge .role-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-primary);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Screen Switcher Container */
+        main {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            width: 100%;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Authentication Glass Card */
+        .auth-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(24px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-glass);
+            margin-bottom: 30px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            position: relative;
+        }
+
+        .auth-tab.active {
+            color: var(--text-main);
+        }
+
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.45);
+        }
+
+        /* Error/Success Notifications */
+        .notification {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.85rem;
+            display: none;
+            font-weight: 500;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .notification.error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            display: block;
+        }
+
+        .notification.success {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Portal Dashboard Layout */
+        .portal-grid {
+            display: grid;
+            grid-template-columns: 320px 1fr 340px;
+            gap: 24px;
+            width: 100%;
+        }
+
+        @media (max-width: 1200px) {
+            .portal-grid {
+                grid-template-columns: 280px 1fr;
+            }
+            .ai-sidebar {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .portal-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar Navigation & Controls */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .glass-card {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item {
+            width: 100%;
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-item:hover {
+            color: var(--text-main);
+            background: var(--border-glass);
+        }
+
+        .menu-item.active {
+            color: var(--accent-primary);
+            background: var(--accent-glow);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        /* Filter Panel */
+        .filter-group {
+            margin-top: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .filter-select {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent-primary);
+        }
+
+        /* Main Workspace Content Area */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Ticket List Queue */
+        .ticket-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .ticket-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-primary);
+            box-shadow: 0 10px 25px var(--accent-glow);
+        }
+
+        .ticket-card.active {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .ticket-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--accent-primary);
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .ticket-card.active::before {
+            opacity: 1;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .ticket-id {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--accent-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .ticket-meta {
+            display: flex;
+            gap: 10px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .ticket-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .ticket-summary {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ticket-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Status & Priority Badge Styling */
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-open { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .badge-assigned { background: rgba(168, 85, 247, 0.15); color: #c084fc; }
+        .badge-in_progress { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .badge-resolved { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-closed { background: rgba(107, 114, 128, 0.15); color: #9ca3af; }
+        .badge-rejected { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+        .badge-low { background: rgba(107, 114, 128, 0.1); color: #9ca3af; }
+        .badge-medium { background: rgba(245, 158, 11, 0.1); color: #fbbf24; }
+        .badge-high { background: rgba(239, 68, 68, 0.1); color: #f87171; }
+        .badge-critical { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.3); }
+
+        .badge-sentiment-positive { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .badge-sentiment-neutral { background: rgba(107, 114, 128, 0.15); color: #9ca3af; }
+        .badge-sentiment-negative { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .badge-sentiment-escalated { background: rgba(236, 72, 153, 0.2); color: #f472b6; animation: pulseGlow 1.5s infinite; }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+
+        /* Detail Card & Layout */
+        .ticket-detail-view {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .detail-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 20px;
+        }
+
+        .meta-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .meta-val {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .detail-desc {
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            margin-bottom: 20px;
+            white-space: pre-wrap;
+        }
+
+        /* Resolution Note Highlight */
+        .resolution-banner {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .resolution-banner h4 {
+            font-family: var(--font-display);
+            color: var(--success);
+            margin-bottom: 6px;
+        }
+
+        /* Comments Timeline Section */
+        .comments-section {
+            margin-top: 20px;
+        }
+
+        .comments-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .comment-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .comment-text {
+            font-size: 0.9rem;
+        }
+
+        /* AI agent side panel */
+        .ai-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .ai-terminal {
+            background: #020205;
+            border: 1px solid #1e1b4b; /* dark indigo border */
+            border-radius: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 16px;
+            font-size: 0.8rem;
+            color: #818cf8;
+            max-height: 480px;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1) inset;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1e1b4b;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            color: #a5b4fc;
+        }
+
+        .terminal-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--critical);
+            display: inline-block;
+            box-shadow: 0 0 8px var(--critical);
+        }
+
+        .terminal-log {
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .terminal-log.system { color: #9ca3af; }
+        .terminal-log.triage { color: #6366f1; }
+        .terminal-log.sentiment { color: #f472b6; }
+        .terminal-log.prediction { color: #a855f7; }
+        .terminal-log.anomaly { color: #fbbf24; }
+
+        /* Rating Stars Style */
+        .rating-input {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .star-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .star-btn.selected, .star-btn:hover {
+            color: var(--warning);
+            transform: scale(1.1);
+        }
+
+        .badge-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Empty States */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            text-align: center;
+            gap: 12px;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            opacity: 0.3;
+        }
+
+        /* Actions Grid */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .flex-btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .flex-btn-row button {
+            flex: 1;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-glass);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-outline:hover {
+            background: var(--border-glass);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-success:hover {
+            background: #0d9488;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Toggle Mode Switch */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Light/Dark Toggle Icon Styles */
+        .sun-icon { display: block; }
+        .moon-icon { display: none; }
+        [data-theme="light"] .sun-icon { display: none; }
+        [data-theme="light"] .moon-icon { display: block; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navbar Header -->
+        <header>
+            <div class="logo-container">
+                <div class="logo-icon">R</div>
+                <div class="logo-text">ResolveAI</div>
+            </div>
+            <div class="nav-actions" id="headerActions" style="display: none;">
+                <button class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                    <span class="sun-icon">☀️</span>
+                    <span class="moon-icon">🌙</span>
+                </button>
+                <div class="user-badge" id="userBadge">
+                    <span class="role-indicator"></span>
+                    <span id="badgeUserName">User</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">Sign Out</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- 1. Authentication View -->
+            <section id="authScreen" class="screen active">
+                <div style="display: flex; justify-content: center; width: 100%;">
+                    <div class="auth-card">
+                        <div class="auth-tabs">
+                            <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+                            <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+                        </div>
+                        <div id="authNotify" class="notification"></div>
+                        
+                        <!-- Login Form -->
+                        <form id="loginForm" onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <label for="loginEmail">Email Address</label>
+                                <input type="email" id="loginEmail" class="form-control" placeholder="name@domain.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loginPassword">Password</label>
+                                <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Sign In</button>
+                            <div style="margin-top: 15px; text-align: center; font-size: 0.8rem; color: var(--text-muted)">
+                                Demo credentials:<br>
+                                Student: <b>user@example.com</b> / <b>user</b><br>
+                                Administrator: <b>admin@example.com</b> / <b>admin</b>
+                            </div>
+                        </form>
+
+                        <!-- Register Form -->
+                        <form id="registerForm" onsubmit="handleRegister(event)" style="display: none;">
+                            <div class="form-group">
+                                <label for="regName">Full Name</label>
+                                <input type="text" id="regName" class="form-control" placeholder="Alex Carter" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regEmail">Email Address</label>
+                                <input type="email" id="regEmail" class="form-control" placeholder="alex@example.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="regPassword">Password</label>
+                                <input type="password" id="regPassword" class="form-control" placeholder="At least 4 characters" minlength="4" required>
+                            </div>
+                            <button type="submit" class="btn-primary">Create Account</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Portal Workspace Screen -->
+            <section id="portalScreen" class="screen">
+                <div class="portal-grid">
+                    <!-- Left Sidebar: Operations & Filter Controls -->
+                    <div class="sidebar">
+                        <div class="glass-card">
+                            <div class="card-title">🛡️ Workspace</div>
+                            <ul class="menu-list" id="sidebarMenu">
+                                <li>
+                                    <button class="menu-item active" id="menuBtnQueue" onclick="showPanel('queue')">
+                                        <span>📂 Ticket Queue</span>
+                                        <span id="ticketCountBadge" style="background: var(--accent-primary); color: white; padding: 2px 6px; border-radius: 8px; font-size: 0.75rem;">0</span>
+                                    </button>
+                                </li>
+                                <li>
+                                    <button class="menu-item" id="menuBtnCreate" onclick="showPanel('create')">
+                                        <span>✍️ File Complaint</span>
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Filter panel visible for Admin -->
+                        <div class="glass-card" id="adminFiltersCard" style="display: none;">
+                            <div class="card-title">🔍 Search & Filter</div>
+                            <div class="filter-group">
+                                <label for="filterStatus">Status</label>
+                                <select id="filterStatus" class="filter-select" onchange="loadTickets()">
+                                    <option value="">All Statuses</option>
+                                    <option value="OPEN">Open</option>
+                                    <option value="ASSIGNED">Assigned</option>
+                                    <option value="IN_PROGRESS">In Progress</option>
+                                    <option value="RESOLVED">Resolved</option>
+                                    <option value="CLOSED">Closed</option>
+                                    <option value="REJECTED">Rejected</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filterCategory">Category</label>
+                                <select id="filterCategory" class="filter-select" onchange="loadTickets()">
+                                    <option value="">All Categories</option>
+                                    <option value="Facility">Facility</option>
+                                    <option value="IT">IT</option>
+                                    <option value="Academic">Academic</option>
+                                    <option value="Finance">Finance</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filterPriority">Priority</label>
+                                <select id="filterPriority" class="filter-select" onchange="loadTickets()">
+                                    <option value="">All Priorities</option>
+                                    <option value="Low">Low</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="High">High</option>
+                                    <option value="Critical">Critical</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="searchKeyword">Keyword Search</label>
+                                <input type="text" id="searchKeyword" class="form-control" style="padding: 8px 12px; font-size: 0.8rem;" placeholder="Search title/desc..." oninput="debounceSearch()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Workspace Area -->
+                    <div class="main-content">
+                        <div id="portalNotify" class="notification"></div>
+
+                        <!-- Ticket Queue Panel -->
+                        <div id="queuePanel" class="tab-panel">
+                            <div class="dashboard-header">
+                                <h2 class="card-title" id="queuePanelTitle">My Complaints</h2>
+                            </div>
+                            <div id="ticketQueue" class="ticket-list">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">🎟️</div>
+                                    <h3>No Tickets Found</h3>
+                                    <p>Submit your first complaint request to start monitoring its SLA lifecycle.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Create Complaint Form Panel -->
+                        <div id="createPanel" class="tab-panel" style="display: none;">
+                            <div class="glass-card">
+                                <h2 class="card-title">Submit Complaint</h2>
+                                <form id="createComplaintForm" onsubmit="handleCreateComplaint(event)">
+                                    <div class="form-group">
+                                        <label for="compTitle">Title / Short Summary</label>
+                                        <input type="text" id="compTitle" class="form-control" placeholder="e.g. Broken water pipe in Hostel B laundry room" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="compDesc">Detailed Description</label>
+                                        <textarea id="compDesc" class="form-control" rows="5" placeholder="Please provide specific locations, steps to reproduce, or any relevant details for resolution." required minlength="10"></textarea>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                        <div class="form-group">
+                                            <label for="compCategory">Category</label>
+                                            <select id="compCategory" class="filter-select" style="padding: 12px;" required>
+                                                <option value="Facility">Facility</option>
+                                                <option value="IT">IT</option>
+                                                <option value="Academic">Academic</option>
+                                                <option value="Finance">Finance</option>
+                                                <option value="Other">Other (Auto-Detect)</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="compPriority">Initial Urgency / Priority</label>
+                                            <select id="compPriority" class="filter-select" style="padding: 12px;" required>
+                                                <option value="Low">Low</option>
+                                                <option value="Medium">Medium</option>
+                                                <option value="High">High</option>
+                                                <option value="Critical">Critical</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn-primary">Launch Triage Pipeline</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Ticket Details Panel -->
+                        <div id="detailPanel" class="tab-panel" style="display: none;">
+                            <div class="glass-card">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-glass); padding-bottom: 15px;">
+                                    <div>
+                                        <span class="ticket-id" id="detailTicketId">TICKET #1001</span>
+                                        <h2 class="ticket-title" id="detailTitle" style="margin-top: 4px;">Ticket Title</h2>
+                                    </div>
+                                    <button class="btn-outline" style="padding: 8px 16px;" onclick="showPanel('queue')">← Back to Queue</button>
+                                </div>
+
+                                <div class="detail-meta-grid">
+                                    <div class="meta-field">
+                                        <span class="meta-label">Status</span>
+                                        <span id="detailStatusBadge" class="badge" style="align-self: flex-start; margin-top: 4px;">OPEN</span>
+                                    </div>
+                                    <div class="meta-field">
+                                        <span class="meta-label">Priority</span>
+                                        <span id="detailPriorityBadge" class="badge" style="align-self: flex-start; margin-top: 4px;">MEDIUM</span>
+                                    </div>
+                                    <div class="meta-field">
+                                        <span class="meta-label">Category</span>
+                                        <span id="detailCategory" class="meta-val" style="margin-top: 4px; font-weight: bold;">Facility</span>
+                                    </div>
+                                    <div class="meta-field">
+                                        <span class="meta-label">Submitter</span>
+                                        <span id="detailSubmitter" class="meta-val" style="margin-top: 4px;">Student Name</span>
+                                    </div>
+                                    <div class="meta-field">
+                                        <span class="meta-label">Assignee</span>
+                                        <span id="detailAssignee" class="meta-val" style="margin-top: 4px;">Unassigned</span>
+                                    </div>
+                                    <div class="meta-field">
+                                        <span class="meta-label">SLA Resolution</span>
+                                        <span id="detailSLA" class="meta-val" style="margin-top: 4px; font-weight: bold;">48 hours</span>
+                                    </div>
+                                </div>
+
+                                <div class="meta-label" style="margin-bottom: 8px;">Description</div>
+                                <div class="detail-desc" id="detailDescription">Complaint Description goes here...</div>
+
+                                <!-- Dynamic resolution banner if resolved -->
+                                <div class="resolution-banner" id="resolutionBanner" style="display: none;">
+                                    <h4>✅ Resolution Details</h4>
+                                    <p id="resolutionText">Resolution details...</p>
+                                </div>
+
+                                <!-- Admin actions panel -->
+                                <div class="glass-card" id="adminActionsCard" style="background: rgba(255,255,255,0.02); margin-bottom: 20px; display: none;">
+                                    <h4 class="card-title" style="margin-bottom: 12px; font-size: 1.05rem;">🔧 Administrative Controls</h4>
+                                    
+                                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                                        <!-- Assignment -->
+                                        <div>
+                                            <label class="meta-label" style="display:block; margin-bottom: 6px;">Assign Agent</label>
+                                            <div style="display: flex; gap: 8px;">
+                                                <select id="adminAssignSelect" class="filter-select">
+                                                    <option value="">Choose Admin...</option>
+                                                </select>
+                                                <button class="btn-outline" style="padding: 8px 12px;" onclick="handleAssignTicket()">Assign</button>
+                                            </div>
+                                        </div>
+                                        <!-- Actions -->
+                                        <div>
+                                            <label class="meta-label" style="display:block; margin-bottom: 6px;">Resolve / Reject Ticket</label>
+                                            <div class="flex-btn-row">
+                                                <button class="btn-success" onclick="openResolveModal('RESOLVED')">Resolve</button>
+                                                <button class="btn-outline" style="border-color: var(--danger); color: var(--danger)" onclick="openResolveModal('REJECTED')">Reject</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Feedback section for User -->
+                                <div class="glass-card" id="feedbackSubmissionCard" style="background: rgba(255,255,255,0.02); margin-bottom: 20px; display: none;">
+                                    <h4 class="card-title" style="margin-bottom: 8px;">⭐ Rate and Close Ticket</h4>
+                                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">Your ticket was marked resolved. Please rate the service quality to complete closure.</p>
+                                    <div class="rating-input">
+                                        <button class="star-btn" onclick="setRating(1)">★</button>
+                                        <button class="star-btn" onclick="setRating(2)">★</button>
+                                        <button class="star-btn" onclick="setRating(3)">★</button>
+                                        <button class="star-btn" onclick="setRating(4)">★</button>
+                                        <button class="star-btn" onclick="setRating(5)">★</button>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" id="feedbackComments" class="form-control" placeholder="Comments or feedback (optional)">
+                                    </div>
+                                    <button class="btn-success" onclick="handleSubmitFeedback()">Submit Rating & Close Ticket</button>
+                                </div>
+
+                                <!-- Displayed Feedback Card (if closed & feedback exists) -->
+                                <div class="resolution-banner" id="feedbackDisplayCard" style="background: rgba(99, 102, 241, 0.05); border-color: var(--accent-primary); display: none;">
+                                    <h4 style="color: var(--accent-primary)">⭐ Submitter Feedback</h4>
+                                    <div id="feedbackRatingStars" style="color: var(--warning); font-size: 1.2rem; margin: 4px 0;">★★★★★</div>
+                                    <p id="feedbackCommentsText" style="font-style: italic; font-size: 0.9rem;"></p>
+                                </div>
+
+                                <!-- Comments Timeline -->
+                                <div class="comments-section">
+                                    <h4 class="card-title">💬 Message Board & Follow-ups</h4>
+                                    <div class="comments-list" id="commentsList">
+                                        <!-- Comments injected here -->
+                                    </div>
+                                    <form id="commentForm" onsubmit="handleAddComment(event)">
+                                        <div style="display: flex; gap: 10px;">
+                                            <input type="text" id="commentText" class="form-control" placeholder="Write a reply or follow-up comment..." required>
+                                            <button type="submit" class="btn-primary" style="margin-top:0; width: auto; padding: 12px 24px;">Post</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar: AI Agent Monitor -->
+                    <div class="ai-sidebar">
+                        <div class="glass-card" style="padding: 20px;">
+                            <div class="card-title">🤖 AI Agent Pipeline</div>
+                            <div class="ai-terminal">
+                                <div class="terminal-header">
+                                    <span>RESOLVEAI-ORCHESTRATOR v1.0</span>
+                                    <span class="terminal-dot" id="terminalStatusDot"></span>
+                                </div>
+                                <div id="terminalLogs">
+                                    <div class="terminal-log system">Select a ticket to review active AI agent logs.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real-time metrics -->
+                        <div class="glass-card" style="padding: 20px;">
+                            <div class="card-title">📈 System Telemetry</div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">AVG SLA MET</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--success); font-family: var(--font-display);">98.4%</div>
+                                </div>
+                                <div style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 12px; text-align: center;">
+                                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight: 600;">ACTIVE SENTIMENT</div>
+                                    <div id="telemetrySentiment" style="font-size: 1.1rem; font-weight: 800; color: #818cf8; font-family: var(--font-display); margin-top: 5px;">GOOD</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Administrative Resolution Note Dialog (Modal-like card) -->
+    <div id="resolveModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center; padding: 20px;">
+        <div class="glass-card" style="width: 100%; max-width: 500px; border: 1px solid var(--accent-primary);">
+            <h3 class="card-title" id="resolveModalTitle">Complete Ticket Resolution</h3>
+            <div class="form-group">
+                <label for="resolveNote">Resolution note (optional for rejected tickets, required for resolved)</label>
+                <textarea id="resolveNote" class="form-control" rows="4" placeholder="Provide details on the cause, actions taken, and verification steps."></textarea>
+            </div>
+            <div class="flex-btn-row">
+                <button class="btn-success" onclick="submitStatusChange()">Confirm Action</button>
+                <button class="btn-outline" onclick="closeResolveModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App Core State
+        let token = localStorage.getItem('token') || '';
+        let user = JSON.parse(localStorage.getItem('user')) || null;
+        let tickets = [];
+        let selectedTicketId = null;
+        let selectedRating = 0;
+        let pendingStatusChange = null;
+        let searchTimeout = null;
+
+        // Init Theme
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+        }
+
+        // Init App UI
+        document.addEventListener('DOMContentLoaded', () => {
+            if (token && user) {
+                showPortal();
+            } else {
+                showAuth();
+            }
+        });
+
+        // UI Routing Switches
+        function showAuth() {
+            document.getElementById('authScreen').classList.add('active');
+            document.getElementById('portalScreen').classList.remove('active');
+            document.getElementById('headerActions').style.display = 'none';
+        }
+
+        function showPortal() {
+            document.getElementById('authScreen').classList.remove('active');
+            document.getElementById('portalScreen').classList.add('active');
+            document.getElementById('headerActions').style.display = 'flex';
+            document.getElementById('badgeUserName').innerText = `${user.name} (${user.role})`;
+            
+            // Adjust layouts for Admin / User
+            if (user.role === 'ADMIN') {
+                document.getElementById('adminFiltersCard').style.display = 'block';
+                document.getElementById('queuePanelTitle').innerText = 'System Complaint Dispatch Queue';
+                document.getElementById('menuBtnCreate').style.display = 'none'; // Admin doesn't submit
+                loadAdminAssignees();
+            } else {
+                document.getElementById('adminFiltersCard').style.display = 'none';
+                document.getElementById('queuePanelTitle').innerText = 'My Complaints';
+                document.getElementById('menuBtnCreate').style.display = 'block';
+            }
+            
+            showPanel('queue');
+            loadTickets();
+        }
+
+        function switchAuthTab(tab) {
+            const tabs = document.querySelectorAll('.auth-tab');
+            tabs[0].classList.toggle('active', tab === 'login');
+            tabs[1].classList.toggle('active', tab === 'register');
+            
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+            document.getElementById('authNotify').style.display = 'none';
+        }
+
+        function showPanel(panelName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+            document.getElementById(`${panelName}Panel`).style.display = 'block';
+            
+            // Highlight sidebar
+            document.getElementById('menuBtnQueue').classList.toggle('active', panelName === 'queue');
+            if (document.getElementById('menuBtnCreate')) {
+                document.getElementById('menuBtnCreate').classList.toggle('active', panelName === 'create');
+            }
+        }
+
+        // Authentication Handlers
+        async function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const notify = document.getElementById('authNotify');
+            notify.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Authentication failed');
+                }
+                
+                const data = await res.json();
+                token = data.token;
+                user = { id: data.userId, name: data.name, email: data.email, role: data.role };
+                
+                localStorage.setItem('token', token);
+                localStorage.setItem('user', JSON.stringify(user));
+                
+                showPortal();
+            } catch (err) {
+                notify.className = "notification error";
+                notify.innerText = err.message;
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const notify = document.getElementById('authNotify');
+            notify.style.display = 'none';
+
+            try {
+                const res = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Registration failed');
+                }
+                
+                notify.className = "notification success";
+                notify.innerText = "Registration complete! You can now log in.";
+                switchAuthTab('login');
+                document.getElementById('loginEmail').value = email;
+            } catch (err) {
+                notify.className = "notification error";
+                notify.innerText = err.message;
+            }
+        }
+
+        async function logout() {
+            if (token) {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'X-Auth': token }
+                });
+            }
+            token = '';
+            user = null;
+            tickets = [];
+            selectedTicketId = null;
+            localStorage.clear();
+            showAuth();
+        }
+
+        // API Complaint Handlers
+        async function loadTickets() {
+            try {
+                let url = '/api/complaints/mine';
+                
+                if (user.role === 'ADMIN') {
+                    const status = document.getElementById('filterStatus').value;
+                    const cat = document.getElementById('filterCategory').value;
+                    const pri = document.getElementById('filterPriority').value;
+                    const key = document.getElementById('searchKeyword').value;
+                    
+                    url = `/api/complaints/search?status=${status}&category=${cat}&priority=${pri}&keyword=${key}`;
+                }
+
+                const res = await fetch(url, {
+                    headers: { 'X-Auth': token }
+                });
+                
+                if (!res.ok) throw new Error('Failed to load tickets');
+                
+                tickets = await res.json();
+                renderTicketQueue();
+                updateTelemetry();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function debounceSearch() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                loadTickets();
+            }, 300);
+        }
+
+        function renderTicketQueue() {
+            const queue = document.getElementById('ticketQueue');
+            document.getElementById('ticketCountBadge').innerText = tickets.length;
+            
+            if (tickets.length === 0) {
+                queue.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎟️</div>
+                        <h3>No Tickets Found</h3>
+                        <p>No complaints match the specified filtering criteria.</p>
+                    </div>`;
+                return;
+            }
+            
+            queue.innerHTML = tickets.map(t => {
+                const date = new Date(t.createdAt).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+                return `
+                    <div class="ticket-card ${selectedTicketId === t.id ? 'active' : ''}" onclick="viewTicket(${t.id})">
+                        <div class="ticket-header">
+                            <span class="ticket-id">ID #${t.id}</span>
+                            <span class="ticket-meta">${date}</span>
+                        </div>
+                        <div class="ticket-title">${escapeHtml(t.title)}</div>
+                        <div class="ticket-summary">${escapeHtml(t.description)}</div>
+                        <div class="ticket-badges">
+                            <span class="badge badge-${t.status.toLowerCase()}">${t.status}</span>
+                            <span class="badge badge-${t.priority.toLowerCase()}">${t.priority}</span>
+                            <span class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-muted)">${t.category}</span>
+                            ${t.sentimentScore ? `<span class="badge badge-sentiment-${t.sentimentScore.toLowerCase()}">AI: ${t.sentimentScore}</span>` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        async function viewTicket(id) {
+            selectedTicketId = id;
+            
+            // Mark active card
+            document.querySelectorAll('.ticket-card').forEach(card => card.classList.remove('active'));
+            renderTicketQueue();
+
+            try {
+                const res = await fetch(`/api/complaints/${id}`, {
+                    headers: { 'X-Auth': token }
+                });
+                
+                if (!res.ok) throw new Error('Failed to retrieve ticket details');
+                
+                const ticket = await res.json();
+                
+                // Populating Details Pane
+                document.getElementById('detailTicketId').innerText = `TICKET #SLA-${ticket.id}`;
+                document.getElementById('detailTitle').innerText = ticket.title;
+                document.getElementById('detailDescription').innerText = ticket.description;
+                document.getElementById('detailCategory').innerText = ticket.category;
+                document.getElementById('detailSubmitter').innerText = ticket.userName;
+                document.getElementById('detailAssignee').innerText = ticket.assigneeName;
+                document.getElementById('detailSLA').innerText = ticket.slaHours ? `${ticket.slaHours} hours` : 'Pending AI calculation';
+
+                // Status Badge
+                const statusBadge = document.getElementById('detailStatusBadge');
+                statusBadge.className = `badge badge-${ticket.status.toLowerCase()}`;
+                statusBadge.innerText = ticket.status;
+
+                // Priority Badge
+                const priBadge = document.getElementById('detailPriorityBadge');
+                priBadge.className = `badge badge-${ticket.priority.toLowerCase()}`;
+                priBadge.innerText = ticket.priority;
+
+                // Resolution note
+                const banner = document.getElementById('resolutionBanner');
+                if (ticket.resolutionNote) {
+                    banner.style.display = 'block';
+                    document.getElementById('resolutionText').innerText = ticket.resolutionNote;
+                } else {
+                    banner.style.display = 'none';
+                }
+
+                // AI Terminal logs
+                const logs = document.getElementById('terminalLogs');
+                const dot = document.getElementById('terminalStatusDot');
+                dot.style.background = ticket.isEscalated ? 'var(--critical)' : 'var(--success)';
+                dot.style.boxShadow = ticket.isEscalated ? '0 0 8px var(--critical)' : '0 0 8px var(--success)';
+                
+                if (ticket.aiLogs && ticket.aiLogs.length > 0) {
+                    logs.innerHTML = ticket.aiLogs.map(log => {
+                        let cls = 'system';
+                        if (log.includes('TriageAgent')) cls = 'triage';
+                        else if (log.includes('SentimentAgent')) cls = 'sentiment';
+                        else if (log.includes('ResolutionPredictor')) cls = 'prediction';
+                        else if (log.includes('AnomalyAgent')) cls = 'anomaly';
+                        return `<div class="terminal-log ${cls}">${escapeHtml(log)}</div>`;
+                    }).join('');
+                } else {
+                    logs.innerHTML = `<div class="terminal-log system">No AI analysis data found.</div>`;
+                }
+
+                // Render Comments
+                renderComments(ticket.comments);
+
+                // Admin Controls Toggle
+                if (user.role === 'ADMIN') {
+                    document.getElementById('adminActionsCard').style.display = 'block';
+                    document.getElementById('feedbackSubmissionCard').style.display = 'none';
+                    // pre-select assignee
+                    document.getElementById('adminAssignSelect').value = ticket.assigneeId || '';
+                } else {
+                    document.getElementById('adminActionsCard').style.display = 'none';
+                    
+                    // Feedback submission toggles
+                    if (ticket.status === 'RESOLVED') {
+                        document.getElementById('feedbackSubmissionCard').style.display = 'block';
+                        selectedRating = 0;
+                        updateStars();
+                    } else {
+                        document.getElementById('feedbackSubmissionCard').style.display = 'none';
+                    }
+                }
+
+                // Feedback display
+                const fbDisplay = document.getElementById('feedbackDisplayCard');
+                if (ticket.feedback) {
+                    fbDisplay.style.display = 'block';
+                    document.getElementById('feedbackRatingStars').innerText = '★'.repeat(ticket.feedback.rating) + '☆'.repeat(5 - ticket.feedback.rating);
+                    document.getElementById('feedbackCommentsText').innerText = ticket.feedback.comments ? `"${ticket.feedback.comments}"` : 'No comments provided';
+                } else {
+                    fbDisplay.style.display = 'none';
+                }
+
+                showPanel('detail');
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        async function handleCreateComplaint(e) {
+            e.preventDefault();
+            const title = document.getElementById('compTitle').value;
+            const description = document.getElementById('compDesc').value;
+            const category = document.getElementById('compCategory').value;
+            const priority = document.getElementById('compPriority').value;
+
+            try {
+                const res = await fetch('/api/complaints', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Auth': token
+                    },
+                    body: JSON.stringify({ title, description, category, priority })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Failed to submit complaint');
+                }
+
+                showToast('Ticket submitted! Orchestrating AI analysis pipeline...', 'success');
+                document.getElementById('createComplaintForm').reset();
+                
+                const createdTicket = await res.json();
+                loadTickets();
+                viewTicket(createdTicket.id);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // Comment Handlers
+        function renderComments(comments) {
+            const container = document.getElementById('commentsList');
+            if (!comments || comments.length === 0) {
+                container.innerHTML = `<div style="font-size:0.85rem; color:var(--text-muted); font-style:italic;">No replies recorded yet.</div>`;
+                return;
+            }
+            container.innerHTML = comments.map(c => {
+                const time = new Date(c.createdAt).toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit'});
+                const isAuthorAdmin = c.authorRole === 'ADMIN';
+                const badgeColor = isAuthorAdmin ? 'var(--accent-secondary)' : 'var(--accent-primary)';
+                return `
+                    <div class="comment-card">
+                        <div class="comment-header">
+                            <span class="comment-author">${escapeHtml(c.authorName)} 
+                                <span style="font-size: 0.65rem; background: ${badgeColor}; color: white; padding: 2px 6px; border-radius: 10px; margin-left: 6px;">${c.authorRole}</span>
+                            </span>
+                            <span>${time}</span>
+                        </div>
+                        <div class="comment-text">${escapeHtml(c.text)}</div>
+                    </div>`;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function handleAddComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('commentText');
+            const text = input.value;
+            
+            try {
+                const res = await fetch(`/api/complaints/${selectedTicketId}/comments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Auth': token
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Failed to post comment');
+                }
+
+                input.value = '';
+                // Reload ticket detail to get new comment & updated AI log
+                viewTicket(selectedTicketId);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // Admin Assignment
+        async function loadAdminAssignees() {
+            try {
+                const res = await fetch('/api/users/admins', {
+                    headers: { 'X-Auth': token }
+                });
+                if (res.ok) {
+                    const admins = await res.json();
+                    const select = document.getElementById('adminAssignSelect');
+                    select.innerHTML = '<option value="">Choose Admin...</option>' + 
+                        admins.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+                }
+            } catch (err) {
+                console.error('Failed to load admin workers', err);
+            }
+        }
+
+        async function handleAssignTicket() {
+            const assigneeId = document.getElementById('adminAssignSelect').value;
+            if (!assigneeId) {
+                showToast('Please select an administrator to assign', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/complaints/${selectedTicketId}/assign`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Auth': token
+                    },
+                    body: JSON.stringify({ assigneeId })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Assignment failed');
+                }
+
+                showToast('Ticket assigned successfully!', 'success');
+                loadTickets();
+                viewTicket(selectedTicketId);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // Status Transitions
+        function openResolveModal(status) {
+            pendingStatusChange = status;
+            document.getElementById('resolveModalTitle').innerText = status === 'RESOLVED' ? 'Mark Complaint Resolved' : 'Reject Complaint';
+            document.getElementById('resolveNote').value = '';
+            document.getElementById('resolveModal').style.display = 'flex';
+        }
+
+        function closeResolveModal() {
+            document.getElementById('resolveModal').style.display = 'none';
+            pendingStatusChange = null;
+        }
+
+        async function submitStatusChange() {
+            const note = document.getElementById('resolveNote').value;
+            if (pendingStatusChange === 'RESOLVED' && !note.trim()) {
+                showToast('Resolution note is required when resolving tickets', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/complaints/${selectedTicketId}/status`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Auth': token
+                    },
+                    body: JSON.stringify({ status: pendingStatusChange, resolutionNote: note })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Status change failed');
+                }
+
+                showToast(`Ticket status updated to ${pendingStatusChange}`, 'success');
+                closeResolveModal();
+                loadTickets();
+                viewTicket(selectedTicketId);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // User Feedback Submit
+        function setRating(val) {
+            selectedRating = val;
+            updateStars();
+        }
+
+        function updateStars() {
+            const stars = document.querySelectorAll('.star-btn');
+            stars.forEach((s, idx) => {
+                s.classList.toggle('selected', idx < selectedRating);
+            });
+        }
+
+        async function handleSubmitFeedback() {
+            if (selectedRating === 0) {
+                showToast('Please select a star rating', 'error');
+                return;
+            }
+
+            const comments = document.getElementById('feedbackComments').value;
+
+            try {
+                const res = await fetch(`/api/complaints/${selectedTicketId}/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Auth': token
+                    },
+                    body: JSON.stringify({ rating: selectedRating, comments })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || 'Failed to submit feedback');
+                }
+
+                showToast('Feedback submitted! Ticket closed.', 'success');
+                loadTickets();
+                viewTicket(selectedTicketId);
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        // Dynamic System Telemetry
+        function updateTelemetry() {
+            const container = document.getElementById('telemetrySentiment');
+            if (tickets.length === 0) {
+                container.innerText = 'GOOD';
+                container.style.color = 'var(--success)';
+                return;
+            }
+
+            let negativeCount = 0;
+            tickets.forEach(t => {
+                if (t.sentimentScore === 'NEGATIVE' || t.sentimentScore === 'ESCALATED') negativeCount++;
+            });
+
+            const ratio = negativeCount / tickets.length;
+            if (ratio > 0.4) {
+                container.innerText = 'CRITICAL';
+                container.style.color = 'var(--danger)';
+            } else if (ratio > 0.15) {
+                container.innerText = 'WARNING';
+                container.style.color = 'var(--warning)';
+            } else {
+                container.innerText = 'STABLE';
+                container.style.color = 'var(--success)';
+            }
+        }
+
+        // Helper Utilities
+        function showToast(msg, type) {
+            const notify = document.getElementById('portalNotify');
+            notify.className = `notification ${type}`;
+            notify.innerText = msg;
+            notify.style.display = 'block';
+            
+            setTimeout(() => {
+                notify.style.display = 'none';
+            }, 6000);
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
